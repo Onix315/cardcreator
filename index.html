@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HexTactics — Создатель карт</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">⚔</span>
+        <div>
+          <h1>HexTactics Card Creator</h1>
+          <p>Карты юнитов · 1:2 · печать A4</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="editor" role="tab" aria-selected="true">Редактор</button>
+        <button class="tab" data-tab="pool" role="tab" aria-selected="false">Пул и печать</button>
+      </nav>
+      <div class="topbar-actions">
+        <button type="button" class="btn ghost" id="btn-settings" title="Настройки">⚙</button>
+      </div>
+    </header>
+
+    <main class="workspace" data-workspace="editor">
+      <aside class="editor-panel">
+        <section class="panel-section">
+          <h2>Шаблоны</h2>
+          <div class="template-grid" id="unit-templates"></div>
+        </section>
+
+        <section class="panel-section">
+          <h2>Изображение</h2>
+          <label class="file-upload">
+            <input type="file" id="unit-image-input" accept="image/*">
+            <span>Загрузить картинку</span>
+          </label>
+          <div class="range-row">
+            <label>
+              Масштаб
+              <input type="range" name="imageScale" form="unit-form" min="30" max="300" value="100">
+            </label>
+          </div>
+          <p class="hint">Перетаскивайте картинку в предпросмотре для смены положения</p>
+          <div class="editor-actions compact">
+            <button type="button" class="btn" id="btn-reset-image">Сбросить позицию</button>
+            <button type="button" class="btn" id="btn-clear-image">Убрать</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2>Текст и оформление</h2>
+          <form id="unit-form" class="form-grid">
+            <label>
+              Стиль рамки
+              <select name="template">
+                <option value="gold-angle">Золотая рамка (угол)</option>
+                <option value="gold-bar">Золотая полоса</option>
+                <option value="orange-badge">Оранжевый бейдж</option>
+              </select>
+            </label>
+            <label>
+              Цвет акцента
+              <input type="color" name="accentColor" value="#f0c020">
+            </label>
+            <label class="full">
+              Название
+              <input type="text" name="title" placeholder="КАВАЛЕРИЯ">
+            </label>
+            <label>
+              Бейдж
+              <input type="text" name="tag" placeholder="ЮНИТ">
+            </label>
+            <label>
+              Граница (% сверху)
+              <input type="range" name="splitRatio" min="25" max="75" value="50">
+            </label>
+            <label class="full">
+              Текст карты
+              <textarea name="body" rows="10" placeholder="Здоровье 20&#10;3 ОХ&#10;…"></textarea>
+            </label>
+          </form>
+        </section>
+
+        <div class="editor-actions">
+          <button type="button" class="btn primary" id="btn-add-pool">+ В пул</button>
+          <button type="button" class="btn" id="btn-export-unit-png">PNG</button>
+          <button type="button" class="btn" id="btn-export-unit-pdf">PDF</button>
+        </div>
+      </aside>
+
+      <section class="preview-panel">
+        <div class="preview-toolbar">
+          <span>Предпросмотр · 1:2</span>
+          <span class="hint-inline">Перетащите изображение мышью</span>
+        </div>
+        <div class="preview-stage">
+          <div id="unit-preview" class="unit-card template-gold-angle"></div>
+        </div>
+      </section>
+    </main>
+
+    <main class="workspace hidden" data-workspace="pool">
+      <section class="pool-panel">
+        <div class="pool-header">
+          <div>
+            <h2>Пул карточек</h2>
+            <p id="pool-page-info" class="pool-subtitle">Пул пуст</p>
+          </div>
+          <div class="pool-header-actions">
+            <button type="button" class="btn" id="btn-export-pool-png">Экспорт PNG</button>
+            <button type="button" class="btn primary" id="btn-export-pool-pdf">Экспорт PDF (A4)</button>
+            <button type="button" class="btn danger" id="btn-clear-pool">Очистить пул</button>
+          </div>
+        </div>
+
+        <div class="pool-layout">
+          <aside class="pool-sidebar">
+            <h3>Карты в пуле</h3>
+            <div id="pool-list" class="pool-list"></div>
+            <p id="pool-empty" class="pool-empty">Пока пусто. Создайте карту и нажмите «+ В пул».</p>
+          </aside>
+
+          <section class="pool-preview-area">
+            <h3>Лист A4 (3 × 2 карты)</h3>
+            <div id="pool-sheet" class="pool-sheet"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settings-dialog" class="modal">
+    <form method="dialog">
+      <h3>Настройки экспорта</h3>
+      <label class="full">
+        Масштаб (качество)
+        <select id="export-scale">
+          <option value="2">2×</option>
+          <option value="3" selected>3× (рекомендуется)</option>
+          <option value="4">4× (печать)</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="btn primary" value="ok">Готово</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
